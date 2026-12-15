@@ -12,6 +12,7 @@ segmentation, full fine-tuning, label-efficient and robustness evaluation) and t
 
 - Paper: *A label-efficient and robust foundation model for ocular surface imaging* (in preparation; link to be added)
 - Weights: https://huggingface.co/lobsterzml/OSDFM
+- Code archive (Zenodo, v1.0): https://doi.org/10.5281/zenodo.25225534
 
 ## Key results
 
