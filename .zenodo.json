@@ -1,0 +1,35 @@
+{
+  "upload_type": "software",
+  "title": "OSDFM: code for \"A label-efficient and robust foundation model for ocular surface imaging\"",
+  "creators": [
+    {
+      "name": "Zhu, Meilu",
+      "affiliation": "Department of Electrical and Computer Engineering, The University of Hong Kong"
+    }
+  ],
+  "description": "<p>Code of OSDFM, a foundation model for ocular surface imaging obtained by continuing the self-supervised pretraining of DINOv3 on 123,703 ocular surface images from seven imaging domains.</p><p>The repository contains the pretraining code (low-resolution stage A with aspect-ratio buckets, high-resolution stage B with Gram anchoring, weight interpolation with DINOv3, and the MAE-OSD baseline), the evaluation protocols (linear probing, frozen-backbone segmentation, full fine-tuning and robustness to image degradation), the statistics (paired cluster bootstrap with Holm correction, mean ranks with the Friedman test and Nemenyi critical difference) and the benchmark folder, which rebuilds the 20 public evaluation tasks of the paper from the original downloads with the paper's images, splits and folds. Evaluation images and labels are not redistributed.</p><p>Model weights: https://huggingface.co/lobsterzml/OSDFM. Pretraining images that may be redistributed and the list of all pretraining sources: https://doi.org/10.5281/zenodo.24588588.</p>",
+  "license": "MIT",
+  "keywords": [
+    "ocular surface",
+    "ophthalmology",
+    "foundation model",
+    "self-supervised learning",
+    "DINOv3",
+    "slit lamp",
+    "meibography",
+    "benchmark"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://huggingface.co/lobsterzml/OSDFM",
+      "relation": "isSupplementedBy",
+      "resource_type": "other"
+    },
+    {
+      "identifier": "10.5281/zenodo.24588588",
+      "relation": "isSupplementedBy",
+      "resource_type": "dataset"
+    }
+  ],
+  "version": "v1.0"
+}

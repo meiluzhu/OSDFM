@@ -1,0 +1,43 @@
+# MAE baseline: continued MAE pretraining of ImageNet MAE ViT-B/16 on the same pool and sampling.
+out_dir: runs/mae
+seed: 0
+
+model:
+  name: vit_base_patch16_224.mae
+  pretrained: true
+  mask_ratio: 0.75
+  norm_pix: true
+  dec_dim: 512
+  dec_depth: 8
+  dec_heads: 16
+
+data:
+  root: /path/to/OSD_pretrain
+  manifest: manifest.csv
+  num_workers: auto                  # = allocated CPUs / GPUs - 1 (max 12); or an integer
+  augment: none            # crop + flip only
+  balance_by: modality
+  balance_alpha: 0.5
+  relevance_weight: {core: 1.0, related: 0.6, optional: 0.3}
+  video_cap: 32
+  global_scale: [0.2, 1.0]
+  aspect_jitter: [0.8, 1.25]
+  buckets:
+    - {ratio: 1.0,   global: [[224, 224]]}
+    - {ratio: 1.333, global: [[224, 288]]}
+    - {ratio: 2.0,   global: [[176, 352]]}
+
+train:
+  epochs: 100
+  batch_size: 128
+  accum: 1
+  log_every: 20
+  save_every: 2000
+  keep_every_epochs: 10
+
+optim:
+  lr: 1.5e-4               # x global batch / 256
+  min_lr: 1.0e-6
+  warmup_epochs: 5
+  wd: 0.05
+  clip_grad: 3.0

@@ -1,0 +1,12 @@
+torch>=2.3
+torchvision>=0.18
+timm>=1.0.20          # DINOv3 ViT (vit_base_patch16_dinov3.lvd1689m)
+numpy
+pandas
+pyarrow
+pillow
+scikit-learn
+pyyaml
+scipy                 # statistics (summarize.py, paired_tests.py)
+# optional
+# huggingface_hub     # download the OSDFM weights

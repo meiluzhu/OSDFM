@@ -1,0 +1,83 @@
+# Stage A: continued DINO + iBOT + KoLeo pretraining from DINOv3 ViT-B/16, aspect buckets, multi-scale, low resolution.
+# Gradient checkpointing is on: without it batch 128 / GPU (2 global + 8 local crops, ~850 tokens per image) ran out
+# of memory on a 48 GB GPU in the first step. It changes memory and speed only.
+out_dir: runs/stageA
+seed: 0
+
+model:
+  name: vit_base_patch16_dinov3.lvd1689m   # timm; RoPE, 4 register tokens
+  pretrained: true
+  drop_path: 0.1
+  grad_ckpt: true
+
+head:
+  out_dim: 16384           # prototypes (DINO and iBOT heads separate)
+  hidden: 2048
+  bottleneck: 256
+  separate_ibot: true
+
+data:
+  root: /path/to/OSD_pretrain       # folder with manifest.csv and images/
+  manifest: manifest.csv
+  num_workers: auto                  # = allocated CPUs / GPUs - 1 (max 12); or an integer
+  augment: ophthalmic                # ophthalmic | standard (DINOv2) | none
+  balance_by: modality               # modality | domain | none   (weight ~ group size ^ -alpha)
+  balance_alpha: 0.5
+  relevance_weight: {core: 1.0, related: 0.6, optional: 0.3}
+  video_cap: 32                      # per-video weight x min(1, cap / n_frames)
+  video_domains: [mgd_video, surgical]
+  temporal_p: 0.5                    # 2nd global crop from a neighbouring frame of the same video (0 = off)
+  temporal_gap: 4
+  subset_frac: 1.0                   # < 1: random image subset (data-scaling ablation)
+  n_local: 8
+  global_scale: [0.35, 1.0]
+  local_scale: [0.05, 0.35]
+  aspect_jitter: [0.8, 1.25]         # not applied in the square bucket
+  mask_ratio: [0.1, 0.5]             # iBOT block masking
+  mask_prob: 0.5
+  buckets:                           # [h, w]; one bucket and one size per step
+    - {ratio: 1.0,   global: [[192, 192], [224, 224], [256, 256]], local: [96, 96]}
+    - {ratio: 1.333, global: [[160, 208], [192, 256], [224, 288]], local: [96, 128]}
+    - {ratio: 2.0,   global: [[128, 256], [160, 320], [176, 352]], local: [80, 160]}
+
+train:
+  epochs: 100              # epoch = pool size / global batch iterations (sampling with replacement)
+  batch_size: 64           # per GPU
+  accum: 1
+  log_every: 20
+  save_every: 2000
+  keep_every_epochs: 10    # teacher_epXXX.pth snapshots for evaluation
+
+optim:
+  lr: 5.0e-4               # x sqrt(global batch / 1024)
+  sqrt_scaling: true
+  min_lr: 1.0e-6
+  warmup_epochs: 5
+  wd: 0.04
+  wd_end: 0.2
+  layer_decay: 0.9         # keeps the DINOv3 initialisation of early blocks
+  head_lr_scale: 1.0
+  clip_grad: 3.0
+  freeze_backbone_epochs: 1   # heads start random: train them alone first
+  freeze_last_layer_epochs: 1
+
+teacher:
+  momentum: 0.994          # -> 1.0 (cosine)
+  temp_start: 0.04
+  temp: 0.07
+  temp_warmup_epochs: 10
+
+loss:
+  dino: 1.0
+  ibot: 1.0
+  koleo: 0.1
+  student_temp: 0.1
+  sk_iters: 3
+
+distill:                   # 11-08 candidate: 1 - cos to the frozen initialisation (CLS + unmasked patches)
+  weight: 0
+  cls: 1.0
+  patch: 1.0
+
+gram:
+  weight: 0                # stage B only

@@ -1,0 +1,144 @@
+# Downstream task registry: the 20 public tasks of the paper (built from the original downloads with benchmark/).
+# The three in-house tasks of the paper (conjunctival photographs and two meibography cohorts) are not included.
+# roots: edit to where the task folders are (or pass --roots public=...).
+# size: [H, W] of the letterbox; defaults cls 384x512, seg 512x672.
+# split: column `split` (official / default fold); `--split fold:k` for CV; `external` rows are reported separately.
+# cv: K -> the paper evaluation runs all K folds and pools their test predictions (scripts/summarize.py); tasks
+#   without cv use the official split. extra_splits: further analyses (EXTRA=1 in eval_all.sh), pooled per kind.
+roots:
+  public: /path/to/OSD_downstream_public
+
+tasks:
+  # ---------------------------------------------------------------- classification
+  slide_epiphora:
+    root: public
+    kind: cls
+    target: label            # epiphora stage 0 normal / 1 mild / 2 moderate / 3 severe
+    classes: ["0", "1", "2", "3"]
+  slp_vld:
+    root: public
+    kind: multilabel
+    target: "dx_*"           # 15 diagnoses; test = Bijie centre
+  infectious_keratitis:
+    root: public
+    kind: cls
+    cv: 5
+    target: label
+    classes: [BK, FK, HSK, other]
+    external: [external]     # ZEH centre
+  sustech_ulcer_cls:
+    root: public
+    dir: sustech_ulcer
+    kind: cls
+    cv: 5
+    target: category         # point-like / point-flaky mixed / flaky
+  mcoa_opacity_cls:
+    root: public
+    dir: mcoa_opacity
+    kind: cls
+    cv: 5
+    target: label
+    classes: [normal, opaque]
+  mgd1k_meiboscore:
+    root: public
+    dir: mgd1k_meibography
+    kind: cls
+    target: meiboscore
+    filter: "source == 'MGD-1K'"
+    size: [384, 768]
+  catscreen_sample:
+    root: public
+    kind: cls
+    cv: 5                    # patient-disjoint folds of the 200 Clean images (official test = 40 images, too small)
+    extra_splits: [official] # the official Clean split, for comparison with the CatScreen benchmark
+    target: diagnosis
+    filter: "split != 'noisy_train'"
+  eyes_defy_anemia_cls:
+    root: public
+    dir: eyes_defy_anemia
+    kind: cls
+    cv: 5
+    extra_splits: ["col:split_country"]
+    target: anaemia          # --split col:split_country = Italy train / India test
+    size: [512, 384]
+  eyes_defy_anemia_hgb:
+    root: public
+    dir: eyes_defy_anemia
+    kind: reg
+    cv: 5
+    extra_splits: ["col:split_country"]
+    target: hgb
+    size: [512, 384]
+  slid_lesion_cls:
+    root: public
+    dir: slid_lesion
+    kind: multilabel
+    cv: 5
+    target: ["Corneal / Conjunctival tumor", "Pigmented nevus", "Pinguecula", "Conjunctival injection",
+             "Corneal dystrophy", "Subconjunctival hemorrhage", "Keratitis", "Cataract", "Pterygium",
+             "Conjunctival cyst", "Intraocular lens", "Corneal scarring", "Lens dislocation"]
+
+  # ---------------------------------------------------------------- segmentation
+  sustech_ulcer_seg:
+    root: public
+    dir: sustech_ulcer
+    kind: seg
+    cv: 5
+    seg: {type: binary, columns: {cornea: cornea_mask, ulcer: ulcer_mask}}   # ulcer mask only for 354 images
+  slitnet_mk:
+    root: public
+    kind: seg
+    cv: 7
+    seg: {type: binary}      # masks_<biomarker>_<light>/ dirs; the other light's channels are ignored
+    val_offset: -1           # official CV: test k_i, val k_(i-1)
+  sdctrans_mk:
+    root: public
+    kind: seg
+    cv: 5
+    seg: {type: binary}      # masks_<biomarker>/ only for lights whose class list has it
+  tear_meniscus_seg:
+    root: public
+    kind: seg
+    cv: 5
+    extra_splits: [group:centre=Colour1, group:centre=Colour2, group:centre=Infrared1, group:centre=Infrared2, group:centre=Infrared3]
+    seg: {type: index, column: mask, classes: [background, meniscus, disc], eval: [1]}
+    size: [768, 1024]        # leave-one-centre-out: --split group:centre=Colour1
+  eyes_defy_anemia_seg:
+    root: public
+    dir: eyes_defy_anemia
+    kind: seg
+    cv: 5
+    extra_splits: ["col:split_country"]
+    seg: {type: binary, columns: {palpebral: mask_palpebral, forniceal_palpebral: mask_forniceal_palpebral,
+                                  forniceal: mask_forniceal}}
+    size: [672, 512]
+  mcoa_opacity_seg:
+    root: public
+    dir: mcoa_opacity
+    kind: seg
+    cv: 5
+    seg: {type: index, column: mask, classes: [background, cornea, pupil, opacity]}
+  mgd1k_seg:
+    root: public
+    dir: mgd1k_meibography
+    kind: seg
+    seg: {type: binary, columns: {gland: mask_gland, eyelid: mask_eyelid}}
+    size: [384, 768]
+    external: [external]     # CAMG (children, other device)
+  slid_region_seg:
+    root: public
+    dir: slid_lesion
+    kind: seg
+    cv: 5
+    seg: {type: index, column: mask_region, classes: [background, conjunctiva, cornea, pupil]}
+  pterygium_seg:
+    root: public
+    kind: seg
+    cv: 5
+    seg: {type: coco}
+  ossn_seg:
+    root: public
+    kind: seg
+    cv: 5
+    seg: {type: coco}
+    size: [512, 512]

@@ -1,0 +1,43 @@
+# Stage B: high resolution + Gram anchoring, initialised from stage A (student, teacher and heads).
+#   torchrun --nproc_per_node 4 train_dino.py --config configs/dino_stageB.yaml init_from=runs/stageA/last.pt
+base: dino_stageA.yaml
+out_dir: runs/stageB
+init_from: runs/stageA/last.pt
+
+model:
+  grad_ckpt: true
+
+data:
+  min_short: 384           # original short side >= 384 only
+  n_local: 6
+  buckets:
+    - {ratio: 1.0,   global: [[384, 384], [448, 448], [512, 512]], local: [128, 128]}
+    - {ratio: 1.333, global: [[336, 448], [384, 512], [432, 576]], local: [128, 176]}
+    - {ratio: 2.0,   global: [[288, 576], [320, 640], [352, 704]], local: [112, 224]}
+
+train:
+  epochs: 20
+  batch_size: 16
+  accum: 2
+  keep_every_epochs: 5
+
+optim:
+  lr: 2.0e-4
+  warmup_epochs: 1
+  wd: 0.2
+  wd_end: 0.2
+  freeze_backbone_epochs: 0
+  freeze_last_layer_epochs: 0
+
+teacher:
+  momentum: 0.998
+  temp_start: 0.07
+  temp: 0.07
+  temp_warmup_epochs: 0
+
+gram:
+  weight: 1.0
+  ckpt: null               # null = frozen copy of the (stage A) teacher at the start; or a teacher_epXXX.pth
+  upscale: 1               # 2 = Gram teacher at 2x resolution, pooled back (DINOv3; slower)
+  update_every: 0          # >0: refresh the Gram teacher from the EMA teacher every N iterations
+  start_epoch: 0

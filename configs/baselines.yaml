@@ -1,0 +1,54 @@
+# Baseline registry for the downstream comparison: `--baseline <name>` in eval_linear.py / eval_finetune.py, or
+#   bash scripts/eval_all.sh <name> baseline
+# model: timm architecture. ckpt: file in weights/ (or $OSD_WEIGHTS) made by `python scripts/download_weights.py --baselines ...`
+# (no ckpt = timm pretrained weights, read from weights/<model>.pth). mean/std: input normalisation of the original
+# pretraining (timm's default for an architecture is not always the right one for an external checkpoint).
+# source: where download_weights.py gets the raw checkpoint; `manual:raw/x` = download by hand to $OSD_WEIGHTS/raw/x first.
+IMAGENET: &in {mean: [0.485, 0.456, 0.406], std: [0.229, 0.224, 0.225]}
+CLIP: &clip {mean: [0.48145466, 0.4578275, 0.40821073], std: [0.26862954, 0.26130258, 0.27577711]}
+
+baselines:
+  # ---------------------------------------------------------------- general-purpose (ViT-B)
+  sup_in21k:          # supervised ImageNet-21k -> 1k
+    model: vit_base_patch16_224.augreg2_in21k_ft_in1k
+  mae_in1k:
+    model: vit_base_patch16_224.mae
+  dinov2:
+    model: vit_base_patch14_reg4_dinov2.lvd142m
+    kwargs: {dynamic_img_pad: true}   # patch 14: pad inputs to a multiple of 14
+  dinov3:             # = OSDFM initialisation
+    model: vit_base_patch16_dinov3.lvd1689m
+  clip_openai:
+    model: vit_base_patch16_clip_224.openai
+  # ---------------------------------------------------------------- biomedical
+  biomedclip:         # PubMedBERT + ViT-B/16 CLIP on PMC-15M (image tower only)
+    model: vit_base_patch16_224
+    ckpt: biomedclip_vitb16.pth
+    source: hf:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224/open_clip_pytorch_model.bin
+    prefix: visual.trunk.
+    <<: *clip
+  # ---------------------------------------------------------------- ophthalmic foundation models
+  ospm:               # ocular-surface MAE ViT-L, 756k slit-lamp images (Research 2025); Google Drive link in
+    model: vit_large_patch16_224      # github.com/NBeye-research/OSPM -> $OSD_WEIGHTS/raw/ospm.pth
+    ckpt: ospm_vitl16.pth
+    source: manual:raw/ospm.pth
+    <<: *in
+  visionfm_slitlamp:  # VisionFM per-modality encoders (ViT-B, iBOT); Google Drive links in
+    model: vit_base_patch16_224       # github.com/ABILab-CUHK/VisionFM -> $OSD_WEIGHTS/raw/visionfm_slitlamp.pth
+    ckpt: visionfm_slitlamp_vitb16.pth
+    source: manual:raw/visionfm_slitlamp.pth
+    <<: *in
+  visionfm_external:  # gdown ids (README §3.1): slit lamp 1pemWDkGoZYlqLQ6ooFINktyk8xnv9wY_, external eye 16zGHTD4ZcGAYW382kKHBw3TU6D1OtvTD
+    model: vit_base_patch16_224
+    ckpt: visionfm_external_vitb16.pth
+    source: manual:raw/visionfm_external.pth
+    <<: *in
+  retfound_cfp:       # retinal MAE ViT-L (gated on HF: request access, then `hf auth login`; a hand download in
+                      # $OSD_WEIGHTS/raw/retfound_cfp.pth is used instead, see scripts/prep_baselines.sh)
+    model: vit_large_patch16_224
+    ckpt: retfound_cfp_vitl16.pth
+    source: hf:YukunZhou/RETFound_mae_natureCFP/RETFound_mae_natureCFP.pth
+    <<: *in
+  # ---------------------------------------------------------------- ViT-L reference (optional OSDFM-L init)
+  dinov3_l:
+    model: vit_large_patch16_dinov3.lvd1689m
