@@ -1,4 +1,4 @@
-# OSDFM: a label-efficient and robust foundation model for ocular surface imaging
+# OSDFM: a foundation model for label-efficient analysis of ocular surface images
 
 **OSDFM** is a ViT-B/16 image encoder for ocular surface images: slit-lamp photographs (white light and cobalt blue),
 fluorescein-stained images, external eye photographs, infrared meibography, near-infrared and surgical images.
@@ -10,7 +10,7 @@ original DINOv3 (0.7 x stage B model + 0.3 x DINOv3, ratio chosen on validation 
 This repository contains the code for pretraining, the downstream benchmark (linear probing, frozen-backbone
 segmentation, full fine-tuning, label-efficient and robustness evaluation) and the statistics used in the paper.
 
-- Paper: *A label-efficient and robust foundation model for ocular surface imaging* (in preparation; link to be added)
+- Paper: *A foundation model for label-efficient analysis of ocular surface images* (in preparation; link to be added)
 - Weights: https://huggingface.co/lobsterzml/OSDFM
 - Code archive (Zenodo, v1.0): https://doi.org/10.5281/zenodo.25225534
 
@@ -248,7 +248,7 @@ benchmark/    download links, preprocessing scripts and split files of the evalu
 
 ```bibtex
 @article{zhu2026osdfm,
-  title   = {A label-efficient and robust foundation model for ocular surface imaging},
+  title   = {A foundation model for label-efficient analysis of ocular surface images},
   author  = {Zhu, Meilu and Wang, Zhiwei and Li, Yuxing and Mao, Axiu and Mou, Pei and Chen, Liang and Tang, Shiyi and Song, Jian and Liu, Zhiyong and Liu, Min and Tam, Vincent and Lee, Allie and Lam, Edmund Y.},
   journal = {in preparation},
   year    = {2026}

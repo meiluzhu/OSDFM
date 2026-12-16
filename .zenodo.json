@@ -1,6 +1,6 @@
 {
   "upload_type": "software",
-  "title": "OSDFM: code for \"A label-efficient and robust foundation model for ocular surface imaging\"",
+  "title": "OSDFM: code for \"A foundation model for label-efficient analysis of ocular surface images\"",
   "creators": [
     {
       "name": "Zhu, Meilu",
