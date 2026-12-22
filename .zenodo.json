@@ -21,6 +21,11 @@
   ],
   "related_identifiers": [
     {
+      "identifier": "10.48550/arXiv.2612.33899",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-preprint"
+    },
+    {
       "identifier": "https://huggingface.co/lobsterzml/OSDFM",
       "relation": "isSupplementedBy",
       "resource_type": "other"

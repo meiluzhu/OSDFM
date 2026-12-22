@@ -10,7 +10,7 @@ original DINOv3 (0.7 x stage B model + 0.3 x DINOv3, ratio chosen on validation 
 This repository contains the code for pretraining, the downstream benchmark (linear probing, frozen-backbone
 segmentation, full fine-tuning, label-efficient and robustness evaluation) and the statistics used in the paper.
 
-- Paper: *A foundation model for label-efficient analysis of ocular surface images* (in preparation; link to be added)
+- Paper: *A foundation model for label-efficient analysis of ocular surface images*, arXiv:2612.33899 (https://arxiv.org/abs/2612.33899)
 - Weights: https://huggingface.co/lobsterzml/OSDFM
 - Code archive (Zenodo, v1.0): https://doi.org/10.5281/zenodo.25225534
 
@@ -247,11 +247,15 @@ benchmark/    download links, preprocessing scripts and split files of the evalu
 ## Citation
 
 ```bibtex
-@article{zhu2026osdfm,
+@misc{zhu2026osdfm,
   title   = {A foundation model for label-efficient analysis of ocular surface images},
   author  = {Zhu, Meilu and Wang, Zhiwei and Li, Yuxing and Mao, Axiu and Mou, Pei and Chen, Liang and Tang, Shiyi and Song, Jian and Liu, Zhiyong and Liu, Min and Tam, Vincent and Lee, Allie and Lam, Edmund Y.},
-  journal = {in preparation},
-  year    = {2026}
+  year    = {2026},
+  eprint  = {2612.33899},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  doi     = {10.48550/arXiv.2612.33899},
+  url     = {https://arxiv.org/abs/2612.33899}
 }
 ```
 
